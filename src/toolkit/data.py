@@ -3,8 +3,6 @@
 Fill in each TODO, then run:  pytest tests/test_data.py -v
 """
 
-from __future__ import annotations
-
 import sqlite3
 from contextlib import closing
 from pathlib import Path
@@ -16,20 +14,18 @@ DEFAULT_DB = Path(__file__).resolve().parents[2] / "data" / "prices.db"
 
 
 def download_prices(tickers: list[str], start: str, end: str | None = None) -> pd.DataFrame:
-    """Download daily adjusted close prices from Yahoo Finance.
-
-    Returns a DataFrame: index = dates, one column per ticker.
-    """
+    #Downloads daily adjusted close prices from Yahoo Finance.
+    #Returns a DataFrame: index = dates, one column per ticker.
+    
     import yfinance as yf  # imported here so the rest of the package works offline
-
-    # TODO 1: call yf.download(tickers, start=start, end=end, auto_adjust=True, progress=False)
-    #         and keep only the "Close" prices.
-    #         auto_adjust=True adjusts for dividends and splits - why does that matter for returns?
-    # TODO 2: if the result is a Series (single ticker), turn it into a DataFrame
-    #         with prices.to_frame(name=tickers[0]).
-    # TODO 3: clean up: make the index timezone-free (pd.to_datetime(...).tz_localize(None)),
-    #         set prices.columns.name = None, drop rows where every value is NaN, sort by date.
-    raise NotImplementedError("Week 1: implement download_prices")
+    prices = yf.download(tickers, start=start, end = end, auto_adjust=True, progress=False)["Close"]
+    if isinstance(prices, pd.Series):
+        prices=prices.to_frame(name=tickers[0])
+    prices.columns.name = None
+    prices.index = pd.to_datetime(prices.index).tz_localize(None)
+    prices = prices.dropna(how="all")
+    prices = prices.sort_index()
+    return prices
 
 
 def save_prices(prices: pd.DataFrame, db_path: str | Path = DEFAULT_DB, table: str = "prices") -> int:
