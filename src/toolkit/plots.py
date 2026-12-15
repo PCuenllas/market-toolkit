@@ -1,7 +1,5 @@
 """Plotting helpers (given complete - focus your time on the maths)."""
 
-from __future__ import annotations
-
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd

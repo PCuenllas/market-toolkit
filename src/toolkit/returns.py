@@ -6,8 +6,6 @@ pandas operations like .pct_change(), .shift(), .prod(), .cumprod() already do t
 Fill in each TODO, then run:  pytest tests/test_returns.py -v
 """
 
-from __future__ import annotations
-
 import numpy as np
 import pandas as pd
 
