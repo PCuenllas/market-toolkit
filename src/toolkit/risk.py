@@ -1,7 +1,4 @@
-"""Weeks 3-4 - Risk and performance measures.
-
-Fill in each TODO, then run:  pytest tests/test_risk.py -v
-"""
+"""Risk and performance measures"""
 
 import numpy as np
 import pandas as pd
@@ -14,16 +11,12 @@ TRADING_DAYS = 252
 
 def annualised_volatility(rets, periods_per_year: int = TRADING_DAYS):
     """Sample standard deviation of returns, scaled by sqrt(periods_per_year)."""
-    # TODO: rets.std() * np.sqrt(periods_per_year)
-    # Why sqrt? If daily returns are independent, variance grows linearly with time,
-    # so standard deviation grows with the square root of time.
-    raise NotImplementedError("Week 3: implement annualised_volatility")
-
+    return rets.std()*np.sqrt(periods_per_year)
+    
 
 def rolling_volatility(rets, window: int = 60, periods_per_year: int = TRADING_DAYS):
     """Annualised volatility over a rolling window of `window` periods."""
-    # TODO: rets.rolling(window).std(), annualised the same way as above.
-    raise NotImplementedError("Week 3: implement rolling_volatility")
+    return rets.rolling(window).std()*np.sqrt(periods_per_year)
 
 
 def sharpe_ratio(rets, risk_free_rate: float = 0.0, periods_per_year: int = TRADING_DAYS):
