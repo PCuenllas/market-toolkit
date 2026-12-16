@@ -7,7 +7,7 @@ from scipy import stats
 TRADING_DAYS = 252
 
 
-# ---------- Week 3: volatility, Sharpe, drawdowns ----------
+# ---------- Volatility, Sharpe, drawdowns ----------
 
 def annualised_volatility(rets, periods_per_year: int = TRADING_DAYS):
     """Sample standard deviation of returns, scaled by sqrt(periods_per_year)."""
@@ -20,16 +20,12 @@ def rolling_volatility(rets, window: int = 60, periods_per_year: int = TRADING_D
 
 
 def sharpe_ratio(rets, risk_free_rate: float = 0.0, periods_per_year: int = TRADING_DAYS):
-    """Annualised Sharpe ratio.
-
-    risk_free_rate is an ANNUAL rate (e.g. 0.03 for 3%). Convert it to a per-period
-    rate, subtract it from the returns, then: mean(excess) / std(excess) * sqrt(periods_per_year).
-    """
-    # TODO 1: rf_per_period = (1 + risk_free_rate) ** (1 / periods_per_year) - 1
-    # TODO 2: excess = rets - rf_per_period
-    # TODO 3: return mean / std * sqrt(periods_per_year)
-    raise NotImplementedError("Week 3: implement sharpe_ratio")
-
+    """Annualised Sharpe ratio"""
+    #risk_free_rate is an ANNUAL rate, so it converts it to a per-period rate
+    rf_per_period = (1 + risk_free_rate) ** (1/periods_per_year)
+    excess = rets - rf_per_period
+    return (excess.mean() / excess.std()) * np.sqrt(periods_per_year)
+    
 
 def drawdown_series(simple_rets):
     """Drawdown at each date: wealth / running peak - 1 (always <= 0).
