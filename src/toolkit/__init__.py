@@ -1,1 +1,1 @@
-"""market-toolkit: Month 1 quant finance project."""
+"""market-toolkit: quant finance project."""
