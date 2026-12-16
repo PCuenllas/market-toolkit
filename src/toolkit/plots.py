@@ -1,10 +1,9 @@
-"""Plotting helpers (given complete - focus your time on the maths)."""
+"""Plotting helpers"""
 
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 from scipy import stats
-
 
 def plot_normalised_prices(prices: pd.DataFrame, title: str = "Growth of 1 invested"):
     fig, ax = plt.subplots(figsize=(10, 5))
@@ -14,7 +13,6 @@ def plot_normalised_prices(prices: pd.DataFrame, title: str = "Growth of 1 inves
     ax.grid(alpha=0.3)
     fig.tight_layout()
     return fig
-
 
 def plot_correlation_heatmap(rets: pd.DataFrame, title: str = "Correlation of daily returns"):
     corr = rets.corr()
@@ -30,7 +28,6 @@ def plot_correlation_heatmap(rets: pd.DataFrame, title: str = "Correlation of da
     fig.tight_layout()
     return fig
 
-
 def plot_series(df: pd.DataFrame | pd.Series, title: str, ylabel: str = "", pct: bool = True):
     """Generic line plot, used for rolling volatility and drawdowns."""
     fig, ax = plt.subplots(figsize=(10, 5))
@@ -43,7 +40,6 @@ def plot_series(df: pd.DataFrame | pd.Series, title: str, ylabel: str = "", pct:
     fig.tight_layout()
     return fig
 
-
 def plot_return_histogram(rets: pd.Series, bins: int = 100):
     """Histogram of returns with a fitted normal curve on top - look at the tails!"""
     x = rets.dropna()
@@ -55,7 +51,6 @@ def plot_return_histogram(rets: pd.Series, bins: int = 100):
     ax.legend()
     fig.tight_layout()
     return fig
-
 
 def plot_qq(rets: pd.Series):
     """QQ plot vs normal. Points bending away at the ends = fat tails."""
