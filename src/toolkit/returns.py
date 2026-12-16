@@ -13,15 +13,13 @@ TRADING_DAYS = 252
 
 
 def simple_returns(prices: pd.DataFrame | pd.Series) -> pd.DataFrame | pd.Series:
-    """R_t = P_t / P_{t-1} - 1. Drops the first (empty) row."""
+    """R_t = P_t / P_{t-1} - 1."""
     return prices.pct_change(fill_method=None).iloc[1:]
     
 
 def log_returns(prices: pd.DataFrame | pd.Series) -> pd.DataFrame | pd.Series:
-    """r_t = ln(P_t / P_{t-1}). Drops the first (empty) row."""
-    return np.log
-    # TODO: np.log of prices divided by prices.shift(1), then drop the first row.
-    raise NotImplementedError("Week 2: implement log_returns")
+    """r_t = ln(P_t / P_{t-1})."""
+    return np.log(prices/prices.shift(1)).iloc[1:]
 
 
 def log_to_simple(log_rets):
