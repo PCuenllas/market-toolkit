@@ -30,7 +30,6 @@ def download_prices(tickers: list[str], start: str, end: str | None = None) -> p
 
 def save_prices(prices: pd.DataFrame, db_path: str | Path = DEFAULT_DB, table: str = "prices") -> int:
     """Save a wide price table to SQLite in long format (date, ticker, close).
-
     Replaces the table if it already exists. Returns the number of rows written.
 
     Wide format (what pandas likes):      Long format (what databases like):
@@ -41,18 +40,18 @@ def save_prices(prices: pd.DataFrame, db_path: str | Path = DEFAULT_DB, table: s
     """
     db_path = Path(db_path)
     db_path.parent.mkdir(parents=True, exist_ok=True)
+    long=(
+        prices.rename_axis("date")
+        .reset_index()
+        .melt(id_vars="date", var_name="ticker", value_name="close")
+        .dropna(subset=["close"])
+    )
+    long["date"] = pd.to_datetime(long["date"]).dt.strftime("%Y-%m-%d")
 
-    # TODO 1: convert wide -> long. Hint: prices.rename_axis("date").reset_index(),
-    #         then .melt(id_vars="date", var_name="ticker", value_name="close").
-    # TODO 2: drop rows where close is NaN (.dropna(subset=["close"])).
-    # TODO 3: store dates as text "YYYY-MM-DD" (pd.to_datetime(...).dt.strftime("%Y-%m-%d")).
-    # TODO 4: write it:
-    #         with closing(sqlite3.connect(db_path)) as conn:
-    #             long.to_sql(table, conn, if_exists="replace", index=False)
-    #             conn.commit()
-    # TODO 5: return the number of rows written.
-    raise NotImplementedError("Week 1: implement save_prices")
-
+    with closing(sqlite3.connect(db_path)) as conn:
+        long.to_sql(table, conn, if_exists="replace", index=False)
+        conn.commit()
+    return len(long)
 
 def load_prices(
     db_path: str | Path = DEFAULT_DB,
