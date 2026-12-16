@@ -22,22 +22,16 @@ def rolling_volatility(rets, window: int = 60, periods_per_year: int = TRADING_D
 def sharpe_ratio(rets, risk_free_rate: float = 0.0, periods_per_year: int = TRADING_DAYS):
     """Annualised Sharpe ratio"""
     #risk_free_rate is an ANNUAL rate, so it converts it to a per-period rate
-    rf_per_period = (1 + risk_free_rate) ** (1/periods_per_year)
+    rf_per_period = (1 + risk_free_rate) ** (1/periods_per_year) - 1
     excess = rets - rf_per_period
     return (excess.mean() / excess.std()) * np.sqrt(periods_per_year)
     
 
 def drawdown_series(simple_rets):
-    """Drawdown at each date: wealth / running peak - 1 (always <= 0).
-
-    Wealth starts at 1 before the first return, so the starting value counts as a peak.
-    """
-    # TODO 1: wealth = (1 + simple_rets).cumprod()
-    # TODO 2: running_peak = wealth.cummax()
-    #         Careful: if the very first return is negative, the true peak is the starting
-    #         value 1.0, not wealth[0]. Fix with .clip(lower=1.0). (A test checks this!)
-    # TODO 3: return wealth / running_peak - 1
-    raise NotImplementedError("Week 3: implement drawdown_series")
+    """Drawdown at each date: wealth / running peak - 1 (always <= 0)"""
+    wealth = (1 + simple_rets).cumprod()
+    running_peak = wealth.cummax().clip(lower=1.0) 
+    return wealth/running_peak -1
 
 
 def max_drawdown(simple_rets):
@@ -64,7 +58,7 @@ def normality_stats(rets: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(rows).T
 
 
-# ---------- Week 4: CAPM ----------
+# CAPM
 
 def capm_regression(
     asset_rets: pd.DataFrame,
