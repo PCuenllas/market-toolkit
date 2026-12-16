@@ -43,5 +43,4 @@ def annualised_return(simple_rets: pd.DataFrame | pd.Series, periods_per_year: i
 def period_returns(prices: pd.DataFrame | pd.Series, freq: str = "ME") -> pd.DataFrame | pd.Series:
     """Returns over calendar periods, e.g. freq="ME" (month end), "YE" (year end), "W" (weekly).
     Take the last price in each period, then compute simple returns between periods."""
-    period_prices = prices.resample(freq).last()
-    return period_prices.pct_change(fill_method=None).iloc[1:]
+    return simple_returns(prices.resample(freq).last())
