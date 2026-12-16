@@ -34,19 +34,14 @@ def cumulative_returns(simple_rets: pd.DataFrame | pd.Series) -> pd.DataFrame | 
 
 def annualised_return(simple_rets: pd.DataFrame | pd.Series, periods_per_year: int = TRADING_DAYS):
     """Compound annual growth rate (CAGR) from per-period simple returns.
-
-    (prod(1 + R)) ** (periods_per_year / n) - 1, where n = number of returns.
-    """
-    # TODO: n = simple_rets.count()  (counts non-NaN values per column)
-    #       growth = (1 + simple_rets).prod()
-    #       return growth ** (periods_per_year / n) - 1
-    raise NotImplementedError("Week 2: implement annualised_return")
+    (prod(1 + R)) ** (periods_per_year / n) - 1, where n = number of returns."""
+    n = simple_rets.count()
+    growth = (1 + simple_rets).prod()
+    return growth ** (periods_per_year/n)-1
 
 
 def period_returns(prices: pd.DataFrame | pd.Series, freq: str = "ME") -> pd.DataFrame | pd.Series:
     """Returns over calendar periods, e.g. freq="ME" (month end), "YE" (year end), "W" (weekly).
-
-    Take the last price in each period, then compute simple returns between periods.
-    """
-    # TODO: prices.resample(freq).last(), then simple returns of that (drop the first row).
-    raise NotImplementedError("Week 2: implement period_returns")
+    Take the last price in each period, then compute simple returns between periods."""
+    period_prices = prices.resample(freq).last()
+    return period_prices.pct_change(fill_method=None).iloc[1:]
