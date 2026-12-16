@@ -24,15 +24,12 @@ def log_returns(prices: pd.DataFrame | pd.Series) -> pd.DataFrame | pd.Series:
 
 def log_to_simple(log_rets):
     """Convert log returns to simple returns: R = e^r - 1."""
-    # TODO: one line. np.expm1(x) computes e^x - 1 accurately for small x.
-    raise NotImplementedError("Week 2: implement log_to_simple")
-
+    return np.expm1(log_rets)
+    
 
 def cumulative_returns(simple_rets: pd.DataFrame | pd.Series) -> pd.DataFrame | pd.Series:
     """Total return from the start up to each date: prod(1 + R) - 1."""
-    # TODO: (1 + R).cumprod() - 1
-    # Think: why can't you just add up simple returns? (+10% then -10% is not 0%)
-    raise NotImplementedError("Week 2: implement cumulative_returns")
+    return (1+simple_rets).cumprod()-1
 
 
 def annualised_return(simple_rets: pd.DataFrame | pd.Series, periods_per_year: int = TRADING_DAYS):
