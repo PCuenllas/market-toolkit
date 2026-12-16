@@ -1,7 +1,4 @@
-"""Week 1 - Download, store and load price data.
-
-Fill in each TODO, then run:  pytest tests/test_data.py -v
-"""
+"""Download, store and load price data."""
 
 import sqlite3
 from contextlib import closing
@@ -63,15 +60,19 @@ def load_prices(
     """Load prices from SQLite and return them in wide format (dates x tickers)."""
     query = f"SELECT date, ticker, close FROM {table} WHERE 1=1"
     params: list = []
-
-    # TODO 1: build the WHERE clause with "?" placeholders (never paste values into SQL strings):
-    #         - tickers: " AND ticker IN (?, ?, ...)"  -> one "?" per ticker
-    #         - start:   " AND date >= ?"
-    #         - end:     " AND date <= ?"
-    #         and append the matching values to params.
-    # TODO 2: run it: with closing(sqlite3.connect(db_path)) as conn:
-    #                     long = pd.read_sql_query(query, conn, params=params)
-    # TODO 3: convert "date" to datetime, then long -> wide with
-    #         long.pivot(index="date", columns="ticker", values="close").sort_index()
-    # TODO 4: set prices.columns.name = None and prices.index.name = None, and return.
-    raise NotImplementedError("Week 1: implement load_prices")
+    if tickers:
+        query += f" AND ticker IN ({','.join('?' * len(tickers))})"
+        params += list(tickers)
+    if start:
+        query += " AND date >= ?"
+        params.append(str(start))
+    if end:
+        query += " AND date <= ?"
+        params.append(str(end))
+    with closing(sqlite3.connect(db_path)) as conn:
+        long = pd.read_sql_query(query, conn, params=params)
+    long["date"] = pd.to_datetime(long["date"])
+    prices = long.pivot(index="date", columns="ticker", values="close").sort_index()
+    prices.columns.name=None
+    prices.index.name=None
+    return prices
