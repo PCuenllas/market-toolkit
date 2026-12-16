@@ -1,10 +1,4 @@
-"""Week 2 - Return calculations.
-
-Every function should work on both a Series (one asset) and a DataFrame (many assets).
-pandas operations like .pct_change(), .shift(), .prod(), .cumprod() already do this for you.
-
-Fill in each TODO, then run:  pytest tests/test_returns.py -v
-"""
+"""Return calculations"""
 
 import numpy as np
 import pandas as pd
