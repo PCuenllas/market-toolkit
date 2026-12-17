@@ -1,4 +1,4 @@
-"""Week 1 tests (offline - no internet needed). Run with: pytest tests/test_data.py -v"""
+"""Tests for toolkit.data: SQLite save/load round trip and filtering (offline, no internet needed)."""
 
 import numpy as np
 import pandas as pd

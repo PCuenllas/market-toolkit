@@ -1,4 +1,4 @@
-"""Week 2 tests. Run with: pytest tests/test_returns.py -v"""
+"""Tests for toolkit.returns: simple, log, cumulative, annualised and period returns."""
 
 import numpy as np
 import pandas as pd

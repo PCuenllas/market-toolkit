@@ -1,4 +1,4 @@
-"""Week 3-4 tests. Run with: pytest tests/test_risk.py -v"""
+"""Tests for toolkit.risk: volatility, Sharpe, drawdowns, normality and CAPM."""
 
 import numpy as np
 import pandas as pd
