@@ -35,31 +35,29 @@ def drawdown_series(simple_rets):
 
 
 def max_drawdown(simple_rets):
-    """Worst (most negative) drawdown over the whole period."""
-    # TODO: one line, reuse drawdown_series.
-    raise NotImplementedError("Week 3: implement max_drawdown")
+    """Worst drawdown over the whole period"""
+    return drawdown_series(simple_rets).min()
 
 
 def normality_stats(rets: pd.DataFrame) -> pd.DataFrame:
     """Skewness, excess kurtosis and Jarque-Bera test for each column.
 
     Excess kurtosis = 0 for a normal distribution; > 0 means fat tails.
-    A small JB p-value (< 0.05) means we reject normality.
-    """
+    A small JB p-value (< 0.05) means we reject normality"""
     rows = {}
     for col in rets.columns:
         x = rets[col].dropna()
-        # TODO: compute, for x:
-        #   "skew":            stats.skew(x)
-        #   "excess_kurtosis": stats.kurtosis(x)        (already "excess": normal -> 0)
-        #   "jb_stat", "jb_pvalue": from jb = stats.jarque_bera(x) -> jb.statistic, jb.pvalue
-        # and store them as a dict in rows[col].
-        raise NotImplementedError("Week 3: implement normality_stats")
+        jb = stats.jarque_bera(x)
+        rows[col]={
+            "skew":stats.skew(x),
+            "excess_kurtosis":stats.kurtosis(x),
+            "jb_stat": jb.statistic,
+            "jb_pvalue": jb.pvalue
+        }
     return pd.DataFrame(rows).T
 
 
 # CAPM
-
 def capm_regression(
     asset_rets: pd.DataFrame,
     market_rets: pd.Series,
