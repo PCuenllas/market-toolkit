@@ -34,6 +34,16 @@ def annualised_return(simple_rets: pd.DataFrame | pd.Series, periods_per_year: i
     return growth ** (periods_per_year/n)-1
 
 
+def periods_per_year(index: pd.DatetimeIndex) -> float:
+    """Observed periods per calendar year: number of intervals / years between first and last date.
+
+    Pass the result as periods_per_year to annualise on calendar time instead of an assumed 252.
+    Given a price index, annualised_return then compounds over exactly the elapsed calendar years.
+    """
+    years = (index[-1] - index[0]).days / 365.25
+    return (len(index) - 1) / years
+
+
 def period_returns(prices: pd.DataFrame | pd.Series, freq: str = "ME") -> pd.DataFrame | pd.Series:
     """Returns over calendar periods, e.g. freq="ME" (month end), "YE" (year end), "W" (weekly).
     Take the last price in each period, then compute simple returns between periods."""

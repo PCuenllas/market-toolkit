@@ -62,11 +62,16 @@ def capm_regression(
     asset_rets: pd.DataFrame,
     market_rets: pd.Series,
     risk_free_rate: float = 0.0,
-    periods_per_year: int = TRADING_DAYS,
+    periods_per_year: float = TRADING_DAYS,
+    robust: bool = True,
 ) -> pd.DataFrame:
     """Regress each asset's excess returns on the market's excess returns.
 
     (R_i - R_f) = alpha + beta * (R_m - R_f) + error
+
+    With robust=True (default), t-stats use Newey-West (HAC) standard errors, which allow for
+    heteroskedasticity (volatility clustering) and autocorrelation. Lag length follows the
+    Newey-West rule of thumb: floor(4 * (n / 100) ** (2 / 9)). robust=False gives plain OLS errors.
 
     Returns one row per asset with: beta, alpha_annual, alpha_tstat, r_squared"""
     import statsmodels.api as sm
@@ -78,7 +83,11 @@ def capm_regression(
         df = pd.concat([asset_rets[col], market_rets], axis=1, keys=["asset", "market"]).dropna()
         y = df["asset"] - rf_per_period
         X = sm.add_constant(df["market"] - rf_per_period)
-        model = sm.OLS(y, X).fit()
+        if robust:
+            maxlags = int(4 * (len(df) / 100) ** (2 / 9))
+            model = sm.OLS(y, X).fit(cov_type="HAC", cov_kwds={"maxlags": maxlags})
+        else:
+            model = sm.OLS(y, X).fit()
         rows[col] = {
             "beta": model.params.iloc[1],
             "alpha_annual": model.params.iloc[0] * periods_per_year,
@@ -89,7 +98,7 @@ def capm_regression(
 
 
 def summary_table(simple_rets: pd.DataFrame, risk_free_rate: float = 0.0,
-                  periods_per_year: int = TRADING_DAYS) -> pd.DataFrame:
+                  periods_per_year: float = TRADING_DAYS) -> pd.DataFrame:
     """One row per asset with the key statistics"""
     from toolkit.returns import annualised_return
     return pd.DataFrame({

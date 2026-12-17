@@ -1,4 +1,4 @@
-"""Week 4 - Build the full report from your toolkit.
+"""Build the full report: summary, normality and CAPM tables plus charts.
 
     python scripts/report.py --download   # first time: download data into SQLite
     python scripts/report.py              # later runs: use the saved database
@@ -40,6 +40,17 @@ def main() -> None:
         print(f"Saved {n} rows to {args.db}")
 
     prices = data.load_prices(db_path=args.db, start=START)
+
+    # Forward-fill short gaps (missing days, holidays on one market) so the price move across a
+    # gap is kept instead of lost; limit=5 stops long suspensions being filled with stale prices.
+    gaps = int(prices.isna().sum().sum())
+    prices = prices.ffill(limit=5)
+    print(f"Forward-filled {gaps - int(prices.isna().sum().sum())} missing prices")
+
+    # Annualise on calendar time: observed trading days per year over the sample, not an assumed 252.
+    ppy = returns.periods_per_year(prices.index)
+    print(f"{ppy:.1f} trading days per calendar year")
+
     stocks, market = prices[TICKERS], prices[MARKET]
 
     rets = returns.simple_returns(prices)
@@ -48,9 +59,10 @@ def main() -> None:
     out = ROOT / "reports"
     out.mkdir(exist_ok=True)
 
-    summary = risk.summary_table(rets, risk_free_rate=RISK_FREE)
+    summary = risk.summary_table(rets, risk_free_rate=RISK_FREE, periods_per_year=ppy)
     normality = risk.normality_stats(rets)
-    capm = risk.capm_regression(stock_rets, market_rets, risk_free_rate=RISK_FREE)
+    capm = risk.capm_regression(stock_rets, market_rets, risk_free_rate=RISK_FREE,
+                                periods_per_year=ppy)  # Newey-West robust t-stats by default
 
     for name, table in [("summary", summary), ("normality", normality), ("capm", capm)]:
         print(f"\n=== {name.upper()} ===")
@@ -60,7 +72,7 @@ def main() -> None:
     figures = {
         "prices": plots.plot_normalised_prices(prices),
         "correlation": plots.plot_correlation_heatmap(stock_rets),
-        "rolling_vol": plots.plot_series(risk.rolling_volatility(rets, 60),
+        "rolling_vol": plots.plot_series(risk.rolling_volatility(rets, 60, ppy),
                                          "60-day rolling volatility (annualised)"),
         "drawdowns": plots.plot_series(risk.drawdown_series(rets), "Drawdowns"),
         "histogram": plots.plot_return_histogram(stock_rets[TICKERS[0]]),
