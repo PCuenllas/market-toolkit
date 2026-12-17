@@ -7,7 +7,7 @@ from scipy import stats
 TRADING_DAYS = 252
 
 
-# ---------- Volatility, Sharpe, drawdowns ----------
+# Volatility, Sharpe, drawdowns
 
 def annualised_volatility(rets, periods_per_year: int = TRADING_DAYS):
     """Sample standard deviation of returns, scaled by sqrt(periods_per_year)."""
@@ -68,37 +68,33 @@ def capm_regression(
 
     (R_i - R_f) = alpha + beta * (R_m - R_f) + error
 
-    Returns one row per asset with: beta, alpha_annual, alpha_tstat, r_squared.
-    """
+    Returns one row per asset with: beta, alpha_annual, alpha_tstat, r_squared"""
     import statsmodels.api as sm
 
     rf_per_period = (1 + risk_free_rate) ** (1 / periods_per_year) - 1
     rows = {}
     for col in asset_rets.columns:
-        # Line up the asset and market on the same dates and drop missing values
+        #Lines up the asset and market on the same dates and drop missing values
         df = pd.concat([asset_rets[col], market_rets], axis=1, keys=["asset", "market"]).dropna()
-        # TODO 1: y = asset excess return;  X = sm.add_constant(market excess return)
-        # TODO 2: model = sm.OLS(y, X).fit()
-        # TODO 3: rows[col] = {
-        #             "beta":         model.params.iloc[1],
-        #             "alpha_annual": model.params.iloc[0] * periods_per_year,
-        #             "alpha_tstat":  model.tvalues.iloc[0],
-        #             "r_squared":    model.rsquared,
-        #         }
-        # Bonus: print(model.summary()) once and read every line of it.
-        raise NotImplementedError("Week 4: implement capm_regression")
+        y = df["asset"] - rf_per_period
+        X = sm.add_constant(df["market"] - rf_per_period)
+        model = sm.OLS(y, X).fit()
+        rows[col] = {
+            "beta": model.params.iloc[1],
+            "alpha_annual": model.params.iloc[0] * periods_per_year,
+            "alpha_tstat": model.tvalues.iloc[0],
+            "r_squared": model.rsquared,
+        }
     return pd.DataFrame(rows).T
 
 
 def summary_table(simple_rets: pd.DataFrame, risk_free_rate: float = 0.0,
                   periods_per_year: int = TRADING_DAYS) -> pd.DataFrame:
-    """One row per asset with the key statistics. Uses functions from returns.py too."""
+    """One row per asset with the key statistics"""
     from toolkit.returns import annualised_return
-
-    # TODO: return a DataFrame with columns (in this order):
-    #   "ann_return"   -> annualised_return(...)
-    #   "ann_vol"      -> annualised_volatility(...)
-    #   "sharpe"       -> sharpe_ratio(...)
-    #   "max_drawdown" -> max_drawdown(...)
-    # Each function already returns a Series indexed by ticker, so pd.DataFrame({...}) just works.
-    raise NotImplementedError("Week 4: implement summary_table")
+    return pd.DataFrame({
+        "ann_return": annualised_return(simple_rets, periods_per_year),
+        "ann_vol": annualised_volatility(simple_rets, periods_per_year),
+        "sharpe": sharpe_ratio(simple_rets, risk_free_rate, periods_per_year),
+        "max_drawdown": max_drawdown(simple_rets),
+    })
